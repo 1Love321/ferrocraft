@@ -37,11 +37,11 @@ No Mojang or Microsoft login is needed for any of these steps.
 
 Use a local offline server only (`127.0.0.1`, `online-mode=false`). Never point a test client at a public server.
 
-1. Start the server in the first terminal: `harness/testserver/run.sh`. It makes a flat world in `$TMPDIR/ferrocraft-testserver`, listens on `127.0.0.1:25565`, and prints a line that starts with `Done (` when it is ready. Set `FC_PORT` to use another port and `FC_JAVA` when `java` is not on `PATH`.
+1. Start the server in the first terminal: `harness/testserver/run.sh`. It makes a flat world in `$TMPDIR/ferrocraft-testserver`, listens on `127.0.0.1:25565`, and prints a log line that contains `Done (` when it is ready. Set `FC_PORT` to use another port and `FC_JAVA` when `java` is not on `PATH`.
 2. Start the client in the second terminal: `harness/client/run.sh --width 1280 --height 720`. The player name is `Player`. Set `FC_USERNAME` to change it, and `FC_PORT` if you changed the server port.
-3. Check the join: the server console prints `Player joined the game`. The client prints nothing about the join.
+3. Check the join: the server console prints a log line that contains `Player joined the game`. The client prints nothing about the join.
 4. Use the server console in the first terminal to change the game, for example `gamemode 1 Player`.
-5. Stop the client by closing its window, and the server with `stop`.
+5. Stop the client by closing its window (with no desktop, stop the client process), and the server with `stop`.
 
 The client needs a display. On a machine with a desktop, it opens a window. On a machine with no desktop and no GPU, start a virtual display and a window manager first, and use the software Vulkan driver:
 

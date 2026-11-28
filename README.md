@@ -14,7 +14,7 @@ Ferrocraft is in development. It is not affiliated with Mojang or Microsoft, and
 - To build from source (verified on Linux x86_64):
   - Rust 1.100.0. The file `rust-toolchain.toml` selects it when you use [rustup](https://rustup.rs).
   - A C compiler and `pkg-config`, the ALSA development files (`libasound2-dev`), and Vulkan (a GPU driver, or `mesa-vulkan-drivers` for software drawing).
-  - Java 8 or newer (`java` and `javac`) for the local test server and the tests.
+  - Java 8 or newer (`java` and `javac`) for the local test server and the tests. Java 17 is tested.
   - `curl`. The run script downloads the vanilla 1.8.9 client jar from Mojang.
 
 ## Install, build and run
@@ -31,17 +31,17 @@ Uninstall with `~/.ferrocraft/ferrocraft-launcher uninstall`.
 For the steps that follow the installer, launcher setups, uninstall details and the mod folders, read [docs/install.md](docs/install.md).
 Put Forge 1.8.9 mods in `mods/` or `mods/1.8.9/` under the installation's game directory. Press F8 in the game to reload them.
 
-Build from source and join a local offline server. Use two terminals.
+Build from source and join a local offline server. Use two terminals. A clean build takes about 2 minutes on a fast machine.
 
     cargo build --release -p ferrocraft-engine
     harness/testserver/run.sh
 
-The server prints a line that starts with `Done (` when it is ready. In the second terminal, run:
+The server prints a log line that contains `Done (` when it is ready. The first start also prints some `FileNotFoundException` stack traces for missing JSON files. They are normal. In the second terminal, run:
 
     harness/client/run.sh --width 1280 --height 720
 
 The script downloads the client jar to `$TMPDIR/ferrocraft-game` (checks its SHA-1) and starts the engine on `127.0.0.1:25565`.
-The server console prints `Player joined the game` when the client joins. For a machine with no desktop, the other options and the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The server console prints a log line that contains `Player joined the game` when the client joins. The client prints only `no sound: assets index or output device not found`, which is normal without the launcher assets. Set `FC_PORT` in both terminals to use a port other than 25565. For a machine with no desktop, the other options and the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status and parity
 
