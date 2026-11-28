@@ -226,12 +226,14 @@ impl App {
 
     /// `Entity.checkBlockCollisions` for nether portal blocks: any block (id 90) in the player's box
     /// shrunk by 0.001 sets `inPortal`; a rider or a vehicle never does (`BlockPortal.onEntityCollidedWithBlock`).
+    /// `World.updateEntities` does not tick a player that `setDead()` removed (the tick after
+    /// `deathTime == 20`), so the portal touch stops too.
     fn portal_touch(&mut self) {
         let Some(p) = self
             .game
             .player
             .as_ref()
-            .filter(|_| self.game.vehicle.is_none())
+            .filter(|_| self.game.vehicle.is_none() && !self.game.player_removed())
         else {
             return;
         };
@@ -1640,6 +1642,8 @@ fn sprint_dust_state(
 mod camera_packets;
 #[cfg(test)]
 mod click_packets;
+#[cfg(test)]
+mod death_portal;
 #[cfg(test)]
 mod held_slot;
 #[cfg(test)]
