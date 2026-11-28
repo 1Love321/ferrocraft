@@ -31,7 +31,7 @@ Uninstall with `~/.ferrocraft/ferrocraft-launcher uninstall`.
 For the steps that follow the installer, launcher setups, uninstall details and the mod folders, read [docs/install.md](docs/install.md).
 Put Forge 1.8.9 mods in `mods/` or `mods/1.8.9/` under the installation's game directory. Press F8 in the game to reload them.
 
-Build from source and join a local offline server. Use two terminals. A clean build takes about 2 minutes on a fast machine.
+Build from source and join a local offline server. Run the commands from the root of the repository, in two terminals. A clean build takes about 2 minutes on a fast machine.
 
     cargo build --release -p ferrocraft-engine
     harness/testserver/run.sh

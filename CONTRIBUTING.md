@@ -11,12 +11,13 @@ You need:
 - `libasound2-dev` (ALSA) and Vulkan: a GPU driver, or `mesa-vulkan-drivers` and `libvulkan1` for software drawing. On Debian or Ubuntu: `sudo apt-get install build-essential pkg-config libasound2-dev libvulkan1 mesa-vulkan-drivers`.
 - Java 8 or newer (`java` and `javac`) for the local server and for the tests. Set `JAVA_HOME` or put them on `PATH`.
 - `curl`.
+- To run the client with no desktop: `xvfb` and `xfwm4` (`sudo apt-get install xvfb xfwm4`).
 
-Build the engine:
+Run every command in this document from the root of the repository. Build the engine:
 
     cargo build --release -p ferrocraft-engine
 
-The binary is `target/release/ferrocraft-engine`. Set `CARGO_TARGET_DIR` to build in another folder.
+The binary is `target/release/ferrocraft-engine`. A clean build takes about 2 minutes on a fast machine. Set `CARGO_TARGET_DIR` to build in another folder.
 The build needs no Minecraft files.
 
 ## Minecraft files
@@ -37,11 +38,11 @@ No Mojang or Microsoft login is needed for any of these steps.
 
 Use a local offline server only (`127.0.0.1`, `online-mode=false`). Never point a test client at a public server.
 
-1. Start the server in the first terminal: `harness/testserver/run.sh`. It makes a flat world in `$TMPDIR/ferrocraft-testserver`, listens on `127.0.0.1:25565`, and prints a log line that contains `Done (` when it is ready. Set `FC_PORT` to use another port and `FC_JAVA` when `java` is not on `PATH`.
+1. Start the server in the first terminal: `harness/testserver/run.sh`. It makes a flat world in `$TMPDIR/ferrocraft-testserver`, listens on `127.0.0.1:25565`, and prints a log line that contains `Done (` when it is ready. The first start downloads `server.jar` (about 8 MB), and it takes a few seconds to start. Set `FC_PORT` to use another port and `FC_JAVA` when `java` is not on `PATH`.
 2. Start the client in the second terminal: `harness/client/run.sh --width 1280 --height 720`. The player name is `Player`. Set `FC_USERNAME` to change it, and `FC_PORT` if you changed the server port.
 3. Check the join: the server console prints a log line that contains `Player joined the game`. The client prints nothing about the join.
 4. Use the server console in the first terminal to change the game, for example `gamemode 1 Player`.
-5. Stop the client by closing its window (with no desktop, stop the client process), and the server with `stop`.
+5. Stop the client by closing its window (with no desktop, send `SIGTERM` to the `ferrocraft-engine` process), and the server with `stop`.
 
 The client needs a display. On a machine with a desktop, it opens a window. On a machine with no desktop and no GPU, start a virtual display and a window manager first, and use the software Vulkan driver:
 
