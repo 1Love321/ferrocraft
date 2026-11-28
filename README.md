@@ -36,12 +36,12 @@ Build from source and join a local offline server. Use two terminals.
     cargo build --release -p ferrocraft-engine
     harness/testserver/run.sh
 
-The server prints `Done` when it is ready. In the second terminal, run:
+The server prints a line that starts with `Done (` when it is ready. In the second terminal, run:
 
     harness/client/run.sh --width 1280 --height 720
 
 The script downloads the client jar to `$TMPDIR/ferrocraft-game` (checks its SHA-1) and starts the engine on `127.0.0.1:25565`.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the details and the tests.
+The server console prints `Player joined the game` when the client joins. For a machine with no desktop, the other options and the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status and parity
 
