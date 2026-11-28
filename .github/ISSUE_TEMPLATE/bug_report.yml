@@ -1,0 +1,57 @@
+name: Bug report
+description: Ferrocraft crashes, hangs, or does something that is not a visual or behavior difference from vanilla 1.8.9.
+title: "[area] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a local server only (`127.0.0.1`, `online-mode=false`). Do not post a token, a password, or a real player name.
+        If Ferrocraft draws or acts differently from vanilla 1.8.9, use the "Parity difference" form instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "What goes wrong? Give the one-line title in `[area] Sentence` form above (areas: render, hud, gui, input, audio, net, launcher, modhost, test)."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The exact commands and clicks, from a fresh start.
+      placeholder: |
+        1. Start the local server with harness/testserver/run.sh.
+        2. Start the client with ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened. Add a picture or the last lines of the log.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release
+      description: Output of `git rev-parse --short HEAD`, or the release tag.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, GPU and driver.
+      placeholder: Ubuntu 24.04, Mesa lavapipe
+    validations:
+      required: true

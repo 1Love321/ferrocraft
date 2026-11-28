@@ -1,87 +1,108 @@
-# ferrocraft
+# Ferrocraft
 
-A Minecraft 1.8.9 client rewritten in Rust. Goal: vanilla behavior on PvP servers like Hypixel, and original Forge mod packs run through a Java 8 mod host.
+Ferrocraft is a Minecraft 1.8.9 client written in Rust. It joins vanilla 1.8.9 servers (protocol 47) in offline mode and in online mode.
+It draws the world with wgpu and runs original Forge 1.8.9 mods through a Java 8 mod host.
+Each part of the game is ported method by method from the vanilla client and tested against the real 1.8.9 client classes.
+The goal is vanilla behavior on PvP servers.
+Ferrocraft is in development. It is not affiliated with Mojang or Microsoft, and it needs your own copy of the vanilla 1.8.9 client jar.
 
-## Status
-In development. The engine joins 1.8.9 servers in offline and online modes.
-For online mode, sign in with your launcher.
-The engine renders the world, moves, breaks and places blocks, and chats.
-The mod host runs Forge mods that draw HUDs and screens (Keystrokes, OneConfig); see [Mod host](docs/mod-host.md).
+![Ferrocraft 1.8.9 client in a local offline server: terrain, water, hotbar and held item](docs/media/screenshot.png)
 
-## Install
+## Requirements
 
-No Rust toolchain needed. The installer downloads the release archive for your OS and runs it.
+- To install a release: a Microsoft account that owns Minecraft: Java Edition. See [docs/install.md](docs/install.md).
+- To build from source (verified on Linux x86_64):
+  - Rust 1.100.0. The file `rust-toolchain.toml` selects it when you use [rustup](https://rustup.rs).
+  - A C compiler and `pkg-config`, the ALSA development files (`libasound2-dev`), and Vulkan (a GPU driver, or `mesa-vulkan-drivers` for software drawing).
+  - Java 8 or newer (`java` and `javac`) for the local test server and the tests.
+  - `curl`. The run script downloads the vanilla 1.8.9 client jar from Mojang.
 
-Close OneClient before you install Ferrocraft. Keep it closed until the installer finishes.
+## Install, build and run
 
-macOS and Linux (x86_64, or Apple silicon):
+Install a release (no Rust toolchain needed). Close OneClient first.
 
     curl -fsSL https://github.com/i098/ferrocraft/releases/latest/download/install.sh | sh
 
-Windows (PowerShell):
+On Windows, use PowerShell:
 
     irm https://github.com/i098/ferrocraft/releases/latest/download/install.ps1 | iex
 
-The installer downloads and verifies Polyfrost OneClient 2.12.0.
-On Windows it reuses a compatible OneClient installation and stops if you must update an older one.
-It installs the `Ferrocraft 1.8.9` Ornithe profile in the active OneClient data directory.
-Open OneClient from the path that the installer prints.
-Keep the default data directory if OneClient asks where to store its data.
-Sign in once with a Microsoft account that owns Minecraft: Java Edition.
-Select the profile name that the installer prints.
-OneClient downloads the game and loader when you start the profile.
-On Linux without FUSE, run the AppImage with `--appimage-extract-and-run`.
+Uninstall with `~/.ferrocraft/ferrocraft-launcher uninstall`.
+For the steps that follow the installer, launcher setups, uninstall details and the mod folders, read [docs/install.md](docs/install.md).
+Put Forge 1.8.9 mods in `mods/` or `mods/1.8.9/` under the installation's game directory. Press F8 in the game to reload them.
 
-To use an existing launcher without a OneClient download, extract the archive for your OS from the [release page](https://github.com/i098/ferrocraft/releases).
-Run `./ferrocraft-launcher install --minecraft-dir DIR` for the official launcher.
-Use `./ferrocraft-launcher install --oneclient-dir DIR` with the OneClient data directory to target its 1.8.9 Fabric or Ornithe profiles.
-Before reinstalling, remove the bootstrap mod from each profile where OneClient already manages a Ferrocraft install.
-Other local accounts can see mod filenames, hashes, and profile paths if they have access to the staging paths or logs.
-Ornithe keeps mod settings, saves, and options in the OneClient profile.
-Each launch stages and extracts mod JARs in a private temporary directory.
-Lunar Client and Badlion cannot start custom versions.
+Build from source and join a local offline server. Use two terminals.
 
-To run a OneClient install, open OneClient and launch the Ferrocraft profile.
-For an official-only install, start the `ferrocraft-1.8.9` version in the official launcher.
-Close OneClient before you uninstall a OneClient mod.
-Run `~/.ferrocraft/ferrocraft-launcher uninstall` to remove the Ferrocraft files.
-The uninstall command preserves OneClient and the profile's data.
-If OneClient still manages the bootstrap mod, the command stops before it removes any files.
-Remove the bootstrap mod in OneClient before you retry.
-If the message identifies an old data folder after a move, clear that folder in OneClient Storage before you retry.
+    cargo build --release -p ferrocraft-engine
+    harness/testserver/run.sh
 
-For an official launcher install, open the [Minecraft Launcher](https://www.minecraft.net/download).
-Install it first if you do not have it.
-Open **Installations**, select **New installation**, and select `ferrocraft-1.8.9` in the **Version** list.
-Create the installation, then select it in the **Play** tab.
+The server prints `Done` when it is ready. In the second terminal, run:
 
-### Mods
+    harness/client/run.sh --width 1280 --height 720
 
-Put compatible Forge 1.8.9 `.jar` or `.zip` files in `mods/` or `mods/1.8.9/` under the installation's **Game Directory**.
-Use the folder that the installer printed if the **Game Directory** is blank.
-Click **Play** to start the selected installation.
-The mod host downloads Java 8 and Forge if they are not in its cache.
-On Apple silicon, the Forge host needs Rosetta to run Java 8.
-Press F8 to reload mods without disconnecting.
+The script downloads the client jar to `$TMPDIR/ferrocraft-game` (checks its SHA-1) and starts the engine on `127.0.0.1:25565`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the details and the tests.
 
-To build from source instead, see [crates/launcher](crates/launcher/README.md). Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed.
+## Status and parity
+
+The target is Minecraft 1.8.9 only. Minecraft 1.7.10 is not supported and is not scheduled (scope decision of 2026-11-07).
+Every row compares Ferrocraft with the vanilla 1.8.9 client. A row is `Works` (with a source), `Partial` (with the open issues), or `Not yet`.
+The issue counts were read on 2026-11-28.
+
+| Area | Status | Source |
+| --- | --- | --- |
+| Network protocol 1.8.9 (version 47): handshake, login, play, compression, encryption | Works | [`crates/protocol/tests/roundtrip.rs`](crates/protocol/tests/roundtrip.rs), CI job `check` |
+| Join a server in offline mode | Works | [`crates/net-client/tests/server.rs`](crates/net-client/tests/server.rs), run against [`harness/testserver`](harness/testserver/README.md) |
+| Join a server in online mode (Mojang session, encryption) | Works | `online_mode_login_joins_the_local_server`, see [`harness/testserver/README.md`](harness/testserver/README.md) |
+| Player movement and physics | Works | Differential tests against the real 1.8.9 client classes ([`crates/world/README.md`](crates/world/README.md)), CI job `check` |
+| Break and place blocks | Works | [`crates/engine/tests/place_server.rs`](crates/engine/tests/place_server.rs) and the break-speed tests in `crates/world` |
+| Blocks, block models and terrain | Partial: 12 open issues: [#900](https://github.com/i098/ferrocraft/issues/900), [#872](https://github.com/i098/ferrocraft/issues/872), [#859](https://github.com/i098/ferrocraft/issues/859), [#849](https://github.com/i098/ferrocraft/issues/849), [#846](https://github.com/i098/ferrocraft/issues/846), [#636](https://github.com/i098/ferrocraft/issues/636), [#577](https://github.com/i098/ferrocraft/issues/577), [#574](https://github.com/i098/ferrocraft/issues/574), [#569](https://github.com/i098/ferrocraft/issues/569), [#560](https://github.com/i098/ferrocraft/issues/560), [#559](https://github.com/i098/ferrocraft/issues/559), [#547](https://github.com/i098/ferrocraft/issues/547) | [`crates/render/README.md`](crates/render/README.md) |
+| Sky, clouds, light and fog | Partial: 10 open issues: [#913](https://github.com/i098/ferrocraft/issues/913), [#908](https://github.com/i098/ferrocraft/issues/908), [#897](https://github.com/i098/ferrocraft/issues/897), [#865](https://github.com/i098/ferrocraft/issues/865), [#863](https://github.com/i098/ferrocraft/issues/863), [#862](https://github.com/i098/ferrocraft/issues/862), [#844](https://github.com/i098/ferrocraft/issues/844), [#778](https://github.com/i098/ferrocraft/issues/778), [#687](https://github.com/i098/ferrocraft/issues/687), [#638](https://github.com/i098/ferrocraft/issues/638) | [`crates/render/README.md`](crates/render/README.md) |
+| Mobs, dropped items and item frames | Partial: 14 open issues: [#919](https://github.com/i098/ferrocraft/issues/919), [#870](https://github.com/i098/ferrocraft/issues/870), [#818](https://github.com/i098/ferrocraft/issues/818), [#766](https://github.com/i098/ferrocraft/issues/766), [#761](https://github.com/i098/ferrocraft/issues/761), [#701](https://github.com/i098/ferrocraft/issues/701), [#619](https://github.com/i098/ferrocraft/issues/619), [#615](https://github.com/i098/ferrocraft/issues/615), [#613](https://github.com/i098/ferrocraft/issues/613), [#612](https://github.com/i098/ferrocraft/issues/612), [#595](https://github.com/i098/ferrocraft/issues/595), [#590](https://github.com/i098/ferrocraft/issues/590), [#538](https://github.com/i098/ferrocraft/issues/538), [#620](https://github.com/i098/ferrocraft/issues/620) | [`crates/render/README.md`](crates/render/README.md) |
+| Held items and first-person view | Partial: 7 open issues: [#899](https://github.com/i098/ferrocraft/issues/899), [#858](https://github.com/i098/ferrocraft/issues/858), [#842](https://github.com/i098/ferrocraft/issues/842), [#754](https://github.com/i098/ferrocraft/issues/754), [#600](https://github.com/i098/ferrocraft/issues/600), [#599](https://github.com/i098/ferrocraft/issues/599), [#866](https://github.com/i098/ferrocraft/issues/866) | [`crates/render/README.md`](crates/render/README.md) |
+| Player skins and capes | Partial: 3 open issues: [#867](https://github.com/i098/ferrocraft/issues/867), [#598](https://github.com/i098/ferrocraft/issues/598), [#621](https://github.com/i098/ferrocraft/issues/621) | [`crates/engine/README.md`](crates/engine/README.md) |
+| Particles | Partial: 14 open issues: [#855](https://github.com/i098/ferrocraft/issues/855), [#854](https://github.com/i098/ferrocraft/issues/854), [#853](https://github.com/i098/ferrocraft/issues/853), [#852](https://github.com/i098/ferrocraft/issues/852), [#851](https://github.com/i098/ferrocraft/issues/851), [#843](https://github.com/i098/ferrocraft/issues/843), [#838](https://github.com/i098/ferrocraft/issues/838), [#699](https://github.com/i098/ferrocraft/issues/699), [#697](https://github.com/i098/ferrocraft/issues/697), [#583](https://github.com/i098/ferrocraft/issues/583), [#582](https://github.com/i098/ferrocraft/issues/582), [#580](https://github.com/i098/ferrocraft/issues/580), [#579](https://github.com/i098/ferrocraft/issues/579), [#575](https://github.com/i098/ferrocraft/issues/575) | [`crates/render/README.md`](crates/render/README.md) |
+| HUD and F3 screen | Partial: 8 open issues: [#905](https://github.com/i098/ferrocraft/issues/905), [#856](https://github.com/i098/ferrocraft/issues/856), [#690](https://github.com/i098/ferrocraft/issues/690), [#645](https://github.com/i098/ferrocraft/issues/645), [#626](https://github.com/i098/ferrocraft/issues/626), [#629](https://github.com/i098/ferrocraft/issues/629), [#627](https://github.com/i098/ferrocraft/issues/627), [#611](https://github.com/i098/ferrocraft/issues/611) | [`crates/gui/README.md`](crates/gui/README.md) |
+| Inventory and other screens | Partial: 6 open issues: [#793](https://github.com/i098/ferrocraft/issues/793), [#662](https://github.com/i098/ferrocraft/issues/662), [#661](https://github.com/i098/ferrocraft/issues/661), [#610](https://github.com/i098/ferrocraft/issues/610), [#602](https://github.com/i098/ferrocraft/issues/602), [#716](https://github.com/i098/ferrocraft/issues/716) | [`crates/gui/README.md`](crates/gui/README.md) |
+| Keyboard, mouse and window | Partial: 3 open issues: [#888](https://github.com/i098/ferrocraft/issues/888), [#658](https://github.com/i098/ferrocraft/issues/658), [#543](https://github.com/i098/ferrocraft/issues/543) | [`crates/input-audio/README.md`](crates/input-audio/README.md) |
+| Sound | Partial: 1 open issues: [#728](https://github.com/i098/ferrocraft/issues/728) | [`crates/input-audio/README.md`](crates/input-audio/README.md) |
+| Forge mod host | Partial: 2 open issues: [#871](https://github.com/i098/ferrocraft/issues/871), [#917](https://github.com/i098/ferrocraft/issues/917) | [Mod host](docs/mod-host.md) |
+| Installer | Partial: 2 open issues: [#830](https://github.com/i098/ferrocraft/issues/830), [#831](https://github.com/i098/ferrocraft/issues/831) | [`crates/launcher/README.md`](crates/launcher/README.md) |
+| Minecraft 1.7.10 client, protocol and mods | Not yet: not supported and not scheduled | Scope decision of 2026-11-07 |
+
+## Roadmap
+
+Open epics:
+
+- [#540](https://github.com/i098/ferrocraft/issues/540): full vanilla-parity play test in the windowed client.
+- [#545](https://github.com/i098/ferrocraft/issues/545): placement audit of every particle effect and every made or ported texture against vanilla.
+
+Next steps:
+
+- Fix the open parity issues in the table above, one issue for each change. A maintainer closes an issue only after a test in the live client against vanilla 1.8.9.
+- Make the installer work for a new user with no launcher: [#830](https://github.com/i098/ferrocraft/issues/830) and [#831](https://github.com/i098/ferrocraft/issues/831).
+- Keep Forge HUD mods in step with the game state: [#871](https://github.com/i098/ferrocraft/issues/871).
+- Remove the slow-CI failure in the mod host tests: [#917](https://github.com/i098/ferrocraft/issues/917).
+
+All open issues: [github.com/i098/ferrocraft/issues](https://github.com/i098/ferrocraft/issues).
+
+## Documentation
+
+- [Install](docs/install.md)
+- [Architecture](docs/architecture.md)
+- [Workspace layout](docs/layout.md)
+- [Mod host](docs/mod-host.md)
+- [Third-party credits and notices](THIRD_PARTY.md)
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or a pull request.
 
 ## Credits
 
 Thanks to [Polyfrost](https://polyfrost.org/projects/oneclient/) and the OneLauncher contributors for OneClient.
 Thanks to the [Ornithe](https://ornithemc.net/) and [Fabric](https://fabricmc.net/) contributors for the mod platform.
-See [third-party credits and notices](THIRD_PARTY.md).
 
-## Documentation
+## License
 
-- [Architecture](docs/architecture.md)
-- [Workspace layout](docs/layout.md)
-- [Mod host](docs/mod-host.md)
-
-## Tests
-
-Enable the pre-push hook once per clone: `git config core.hooksPath .githooks`. It runs `cargo fmt` and `cargo clippy` on the crates that your pushed commits change. It refuses to run unless you push the clean checked-out HEAD (untracked files count as unclean).
-
-Each ported method is tested against the real 1.8.9 jar. The test runs the real 1.8.9 client classes headless (the oracle) and compares each tick with the Rust port, bit for bit.
-
-Install a JDK (8 or newer: `javac` and `java`) and set `JAVA_HOME`, or put them on `PATH`. Run `cargo test --workspace`. The first run downloads the client jar from Mojang's public manifest, plus the remapper and mappings the oracle needs. It caches them in `target/oracle` (override with `FERROCRAFT_ORACLE_DIR`). No login is needed.
+Ferrocraft is licensed under the [MIT License](LICENSE). Minecraft is a trademark of Mojang AB. The vanilla client jar is not part of this repository.

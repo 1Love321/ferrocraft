@@ -32,7 +32,7 @@ This is the planned way to load original mod packs unchanged. See [mod-host.md](
 
 ## Drop-in install
 
-See [Install](../README.md#install) for supported launchers and [the launcher crate](../crates/launcher/README.md) for installed files.
+See [Install](install.md) for supported launchers and [the launcher crate](../crates/launcher/README.md) for installed files.
 Nothing from Mojang or Forge ships with the project; all derived files are generated on the player's machine.
 
 ## Hard rules
