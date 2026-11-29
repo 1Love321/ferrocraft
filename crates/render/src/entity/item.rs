@@ -224,7 +224,7 @@ pub struct Items {
     pub flash: MeshData,
     /// `display.color` of the leather armor the next sprite pieces show.
     dye: Option<i32>,
-    /// The pieces take `LayerMooshroomMushroom`'s GL light instead of the box face shade.
+    /// The pieces take the item lights of `enableStandardItemLighting` instead of the box face shade.
     pub(super) gl_lit: bool,
 }
 
@@ -558,7 +558,10 @@ fn held(out: &mut Items, d: &EntityDraw, m: &ItemModel, level: [f32; 2]) {
         [-x, -y, z]
     };
     let glint = d.held_glint.then_some(d.age * 50.0);
+    // The layer draws inside `renderEntities`, under `enableStandardItemLighting`.
+    out.gl_lit = true;
     out.piece(m, &to_world, &normal, level, glint);
+    out.gl_lit = false;
 }
 
 /// `ItemEntityRenderer.render`: bob, spin and one to five copies by stack size.
@@ -727,8 +730,9 @@ mod tests {
 
     /// Held sprites are drawn with back-face culling: every quad, sides included, must wind the same
     /// way about its outward normal, or an edge-on blade shows only the inside of its far faces.
+    /// Each face also takes the GL light of its world direction, and the layer turns that light off again.
     #[test]
-    fn held_sprite_quads_all_wind_outward() {
+    fn held_sprite_quads_wind_outward_under_the_item_light() {
         let mut d = super::super::tests::steve();
         d.held = 276;
         let mut rgba = vec![0u8; 3 * 3 * 4];
@@ -765,6 +769,7 @@ mod tests {
         };
         let mut out = Items::default();
         held(&mut out, &d, &m, [1.0, 1.0]);
+        assert!(!out.gl_lit, "the item light must end with the layer");
         let mesh = out.sprites.values().next().unwrap();
         let mean = |pts: &[Vertex]| -> V3 {
             std::array::from_fn(|i| pts.iter().map(|v| v.pos[i]).sum::<f32>() / pts.len() as f32)
@@ -780,6 +785,13 @@ mod tests {
                 a[0] * b[1] - a[1] * b[0],
             ];
             assert!((0..3).map(|i| c[i] * out_of[i]).sum::<f32>() > 0.0, "{n:?}");
+            // The layer draws under `enableStandardItemLighting`, so each face takes the GL light.
+            let want = super::super::mooshroom::gl_light(c);
+            assert!(
+                (q[0].color[0] - want).abs() < 1e-3,
+                "{n:?}: {:?}",
+                q[0].color
+            );
         }
     }
 }
