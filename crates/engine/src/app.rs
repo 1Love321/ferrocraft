@@ -1115,7 +1115,7 @@ impl App {
         r.set_entities(&draws);
         r.set_entity_outlines(play::outline_draws(&self.game, &self.input, &draws));
         r.set_shadow_view(shadow_view);
-        r.set_block_entities(cam.pos, self.game.world_time, frac as f32);
+        r.set_block_entities(cam.pos, self.game.world_age, frac as f32);
         r.set_selection(self.game.outline(self.hide_hud, ray));
         r.set_debug_axes(axes);
         // `FishingBobberRenderer` draws its line as GL lines, 1 px wide at any distance.
