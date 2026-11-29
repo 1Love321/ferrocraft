@@ -210,6 +210,9 @@ pub struct Game {
     pub arm_look: ArmLook,
     /// Time of day from Time Update; the packet sends a negative value while the cycle is frozen.
     pub world_time: i64,
+    /// `World.getTotalWorldTime` from Time Update: it advances every tick, even while the day is
+    /// frozen. Block entities (beacon scan and beam scroll, banner sway) run on it.
+    pub world_age: i64,
     /// `doDaylightCycle`, from the sign of the last Time Update.
     pub daylight_cycle: bool,
     /// `World.getSpawnPoint` from Spawn Position: the compass target.
@@ -327,6 +330,7 @@ impl Game {
             swing: Swing::default(),
             arm_look: ArmLook::default(),
             world_time: 6000,
+            world_age: 0,
             daylight_cycle: true,
             spawn: [0; 3],
             reduced_debug: false,
@@ -734,9 +738,13 @@ impl Game {
                 pitch,
                 flags,
             } => self.teleport([x, y, z], yaw, pitch, flags),
-            NetEvent::TimeUpdate { time_of_day, .. } => {
+            NetEvent::TimeUpdate {
+                world_age,
+                time_of_day,
+            } => {
                 self.daylight_cycle = time_of_day >= 0;
                 self.world_time = time_of_day.wrapping_abs();
+                self.world_age = world_age;
             }
             NetEvent::SpawnPosition { x, y, z } => self.spawn = [x, y, z],
             NetEvent::GameState { reason, value } => self.weather.apply(reason, value),
@@ -844,6 +852,7 @@ impl Game {
     /// it does not fall through the void while the world loads.
     pub fn tick(&mut self, input: Input) {
         self.ticks += 1;
+        self.world_age += 1;
         if self.daylight_cycle {
             self.world_time += 1;
         }
@@ -1573,6 +1582,7 @@ mod tests {
         });
         g.tick(IDLE);
         assert_eq!(g.world_time, 200);
+        assert_eq!(g.world_age, 1, "world age runs while the day is frozen");
         g.apply(NetEvent::PlayerPosLook {
             x: 0.0,
             y: 64.0,
