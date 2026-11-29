@@ -25,7 +25,7 @@ The engine runs the mod host in the background.
 It uses a complete `FERROCRAFT_MODHOST_*` configuration first.
 Otherwise, it uses the OneClient cluster from `FERROCRAFT_CLUSTER` or the manifest in `--gameDir`.
 A Fabric launch with neither configuration does not start a mod host.
-Without either configuration, a non-Fabric launch starts the host only if a [plain Forge mod folder](../../README.md#mods) contains an archive.
+Without either configuration, a non-Fabric launch starts the host only if a [plain Forge mod folder](../../docs/install.md#mods) contains an archive.
 For the cache and staging lifetime, see [the mod host crate](../modhost/README.md).
 The engine scans the selected mod folders every 500 ms and reloads after one second with no changes.
 It retries a plain Forge scan or source archive read error after the scan succeeds and settles.

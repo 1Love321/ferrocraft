@@ -1,0 +1,55 @@
+name: Parity difference
+description: Ferrocraft draws or acts differently from vanilla 1.8.9.
+title: "[area] "
+labels: ["parity"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ferrocraft targets Minecraft 1.8.9 only. Compare with the vanilla 1.8.9 client on a local server (`127.0.0.1`, `online-mode=false`).
+        Do not post a token, a password, or a real player name.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "What differs? Give the title above in `[area] Sentence` form (areas: render, hud, gui, input, audio, net)."
+    validations:
+      required: true
+  - type: textarea
+    id: vanilla
+    attributes:
+      label: Vanilla
+      description: What the vanilla 1.8.9 client does. Name the class and method if you know them. Add a picture of vanilla.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The scene. Same world, same position, same camera and same window size in both clients.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: ferrocraft
+    attributes:
+      label: Ferrocraft
+      description: What Ferrocraft does. Add a picture of Ferrocraft from the same scene.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: What you can measure that shows the difference is gone (a pixel, a packet, a number).
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release
+      description: Output of `git rev-parse --short HEAD`, or the release tag.
+    validations:
+      required: true
